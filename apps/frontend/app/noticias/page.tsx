@@ -36,8 +36,10 @@ export default function NoticiasPage() {
       const data = await res.json()
       setArticles(data.articles || [])
 
-      localStorage.setItem('lastNewsFetch', String(now))
-      localStorage.setItem('cachedNews', JSON.stringify(data.articles || []))
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem('lastNewsFetch', String(now))
+        window.localStorage.setItem('cachedNews', JSON.stringify(data.articles || []))
+      }
     } catch (err) {
       console.error('Erro ao buscar notícias:', err)
       setError('Não foi possível carregar as notícias. Tente novamente mais tarde.')
@@ -47,12 +49,14 @@ export default function NoticiasPage() {
   }
 
   useEffect(() => {
-    const lastFetch = localStorage.getItem('lastNewsFetch')
+    if (typeof window === 'undefined') return
+
+    const lastFetch = window.localStorage.getItem('lastNewsFetch')
     const now = Date.now()
 
     if (lastFetch && now - parseInt(lastFetch) < 3600000) {
       console.log('⏳ Aguardando 1h para novo fetch de notícias')
-      const cached = localStorage.getItem('cachedNews')
+      const cached = window.localStorage.getItem('cachedNews')
       if (cached) setArticles(JSON.parse(cached))
       setLoading(false)
       return
@@ -62,8 +66,10 @@ export default function NoticiasPage() {
   }, [])
 
   const handleAtualizarAgora = () => {
-    localStorage.removeItem('lastNewsFetch')
-    localStorage.removeItem('cachedNews')
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem('lastNewsFetch')
+      window.localStorage.removeItem('cachedNews')
+    }
     fetchNews()
   }
 
