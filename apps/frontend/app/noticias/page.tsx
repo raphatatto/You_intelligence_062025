@@ -37,8 +37,11 @@ export default function NoticiasPage() {
       setArticles(data.articles || [])
 
       if (typeof window !== 'undefined') {
-        window.localStorage.setItem('lastNewsFetch', String(now))
-        window.localStorage.setItem('cachedNews', JSON.stringify(data.articles || []))
+        const storage = window.localStorage
+        if (storage && typeof storage.setItem === 'function') {
+          storage.setItem('lastNewsFetch', String(now))
+          storage.setItem('cachedNews', JSON.stringify(data.articles || []))
+        }
       }
     } catch (err) {
       console.error('Erro ao buscar notícias:', err)
@@ -51,12 +54,18 @@ export default function NoticiasPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return
 
-    const lastFetch = window.localStorage.getItem('lastNewsFetch')
+    const storage = window.localStorage
+    if (!storage || typeof storage.getItem !== 'function') {
+      fetchNews()
+      return
+    }
+
+    const lastFetch = storage.getItem('lastNewsFetch')
     const now = Date.now()
 
     if (lastFetch && now - parseInt(lastFetch) < 3600000) {
       console.log('⏳ Aguardando 1h para novo fetch de notícias')
-      const cached = window.localStorage.getItem('cachedNews')
+      const cached = storage.getItem('cachedNews')
       if (cached) setArticles(JSON.parse(cached))
       setLoading(false)
       return
@@ -67,8 +76,11 @@ export default function NoticiasPage() {
 
   const handleAtualizarAgora = () => {
     if (typeof window !== 'undefined') {
-      window.localStorage.removeItem('lastNewsFetch')
-      window.localStorage.removeItem('cachedNews')
+      const storage = window.localStorage
+      if (storage && typeof storage.removeItem === 'function') {
+        storage.removeItem('lastNewsFetch')
+        storage.removeItem('cachedNews')
+      }
     }
     fetchNews()
   }
